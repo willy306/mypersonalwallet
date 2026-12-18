@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Personal Wallet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef0ea; --card:#fbfbf8; --ink:#1b2a2f; --muted:#5d6b6e;
+  --leather:#2f4a43; --leather-dark:#223832; --brass:#e0b04a; --line:#d5d9d0; --danger:#b5443a;
+  --head:'Bricolage Grotesque','Trebuchet MS',sans-serif; --body:'Instrument Sans','Segoe UI',Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#14201d;--card:#1c2c28;--ink:#eef0ea;--muted:#9fb0aa;--line:#2e423d;--leather:#0f1a17;--leather-dark:#0a1210}
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);min-height:100vh;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.hidden{display:none!important}
+
+/* Login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--leather)}
+.flap{width:min(420px,100%);background:var(--leather-dark);border-radius:18px;padding:12px}
+.flap-inner{border:2px dashed var(--brass);border-radius:12px;padding:34px 30px;color:#f3efe2}
+.mark{width:52px;height:38px;border-radius:8px;background:var(--brass);position:relative;margin-bottom:18px}
+.mark::after{content:"";position:absolute;right:-4px;top:12px;width:16px;height:14px;border-radius:5px;background:var(--leather-dark);border:2px solid var(--brass)}
+.flap h1{font-family:var(--head);font-size:2.2rem;font-weight:800;line-height:1.05;margin-bottom:6px}
+.flap p.sub{color:#b9c6bf;margin-bottom:24px}
+label{display:block;font-size:.88rem;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=password],input[type=search],select{width:100%;padding:11px 13px;border-radius:9px;border:1.5px solid var(--line);background:var(--card)}
+#login input{background:#f6f3e8;color:#1b2a2f;border-color:transparent}
+.btn{cursor:pointer;border:0;border-radius:9px;padding:11px 18px;font-weight:600;background:var(--brass);color:#2a2410}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.full{width:100%;margin-top:22px;padding:13px}
+.msg{min-height:1.3em;margin-top:12px;font-size:.9rem;color:#ffb3a8}
+.hint{margin-top:18px;font-size:.82rem;color:#b9c6bf}
+
+/* App */
+header{background:var(--leather);color:#f3efe2;padding:14px 24px;display:flex;align-items:center;gap:16px;border-bottom:4px dashed var(--brass)}
+header .mark{width:34px;height:25px;margin:0;border-radius:6px}
+header .mark::after{width:11px;height:9px;top:8px;right:-3px;border-width:1.5px}
+header h2{font-family:var(--head);font-size:1.4rem;font-weight:800;flex:1}
+header .who{font-size:.9rem;color:#b9c6bf}
+header .btn{padding:8px 14px}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:28px;max-width:1180px;margin:0 auto;padding:28px 20px}
+aside nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:20px}
+.cat{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:9px;cursor:pointer;background:none;border:0;text-align:left;width:100%}
+.cat:hover{background:var(--line)}
+.cat.on{background:var(--leather);color:#f3efe2}
+.cat span{font-size:.8rem;opacity:.75}
+.usage{margin-top:22px;font-size:.84rem;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brass);width:0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.tools input{flex:1;min-width:180px}
+.tools select{width:auto}
+#drop{border:2px dashed var(--leather);border-radius:14px;padding:26px;text-align:center;background:var(--card);margin-bottom:22px;transition:background .15s}
+#drop.over{background:var(--brass);color:#2a2410}
+#drop b{font-family:var(--head);font-size:1.15rem}
+#drop p{color:var(--muted);margin:4px 0 14px}
+#drop.over p{color:#2a2410}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.row select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.doc{background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{height:110px;background:var(--line);display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:1.5rem;color:var(--leather);cursor:pointer;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.doc .meta{padding:12px 14px;flex:1}
+.doc .name{font-weight:600;word-break:break-word;font-size:.95rem}
+.doc .info{font-size:.8rem;color:var(--muted);margin-top:2px}
+.doc .acts{display:flex;border-top:1.5px solid var(--line)}
+.doc .acts button{flex:1;padding:9px 4px;background:none;border:0;cursor:pointer;font-size:.84rem;font-weight:500}
+.doc .acts button+button{border-left:1.5px solid var(--line)}
+.doc .acts button:hover{background:var(--line)}
+.doc .acts .del{color:var(--danger)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px}
+dialog{border:0;border-radius:14px;padding:0;background:var(--card);color:var(--ink);width:min(880px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(10,18,16,.6)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1.5px solid var(--line)}
+.dh h3{font-family:var(--head);word-break:break-all;padding-right:10px}
+.db{padding:18px;overflow:auto;max-height:76vh}
+.db img,.db iframe,.db video{width:100%;max-height:70vh;border:0;border-radius:8px}
+.db iframe{height:70vh}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--leather);color:#f3efe2;padding:11px 20px;border-radius:9px;border:1.5px dashed var(--brass);z-index:9}
+@media(max-width:760px){
+  .layout{grid-template-columns:1fr}
+  aside nav{flex-direction:row;overflow-x:auto;position:static}
+  .cat{white-space:nowrap;width:auto;gap:8px}
+  header .who{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login">
+  <form class="flap" id="loginForm" autocomplete="off">
+    <div class="flap-inner">
+      <div class="mark"></div>
+      <h1>My Personal Wallet</h1>
+      <p class="sub">Sign in to open your documents.</p>
+      <label for="u">Username</label>
+      <input type="text" id="u" required>
+      <label for="p">Password</label>
+      <input type="password" id="p" required>
+      <button class="btn full" type="submit">Open wallet</button>
+      <div class="msg" id="loginMsg" role="alert"></div>
+      <p class="hint">First time? Sign in with <b>admin</b> / <b>admin123</b>, then change it under Settings.</p>
+    </div>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header>
+    <div class="mark"></div>
+    <h2>My Personal Wallet</h2>
+    <span class="who" id="who"></span>
+    <button class="btn ghost" id="settingsBtn" style="color:#f3efe2;border-color:#587a70">Settings</button>
+    <button class="btn" id="logout">Lock</button>
+  </header>
+  <div class="layout">
+    <aside>
+      <nav id="cats"></nav>
+      <div class="usage"><span id="usageTxt"></span><div class="bar"><i id="usageBar"></i></div></div>
+    </aside>
+    <main>
+      <div id="drop">
+        <b>Drop files here to store them</b>
+        <p>PDF, images, Word, Excel, anything. Files stay on this device.</p>
+        <div class="row">
+          <select id="upCat" aria-label="Category for new files"></select>
+          <button class="btn" id="pick">Choose files</button>
+        </div>
+        <input type="file" id="file" multiple hidden>
+      </div>
+      <div class="tools">
+        <input type="search" id="q" placeholder="Search documents" aria-label="Search documents">
+        <select id="sort" aria-label="Sort">
+          <option value="new">Newest first</option>
+          <option value="old">Oldest first</option>
+          <option value="name">Name A–Z</option>
+          <option value="size">Largest first</option>
+        </select>
+      </div>
+      <div class="grid" id="grid"></div>
+    </main>
+  </div>
+</div>
+
+<!-- PREVIEW -->
+<dialog id="prev"><div class="dh"><h3 id="prevT"></h3><button class="btn ghost" id="prevX">Close</button></div><div class="db" id="prevB"></div></dialog>
+
+<!-- SETTINGS -->
+<dialog id="set">
+  <div class="dh"><h3>Settings</h3><button class="btn ghost" id="setX">Close</button></div>
+  <form class="db" id="setForm" autocomplete="off">
+    <label for="nu">Admin username</label><input type="text" id="nu" required>
+    <label for="op">Current password</label><input type="password" id="op" required>
+    <label for="np">New password (leave empty to keep)</label><input type="password" id="np" minlength="6">
+    <button class="btn full" type="submit">Save changes</button>
+    <div class="msg" id="setMsg" style="color:var(--danger)" role="alert"></div>
+  </form>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const CATS=['Identity','Finance','Medical','Education','Work','Other'];
+const FALLBACK_QUOTA=500*1024*1024;
+let current='All', docs=[];
+
+/* ---------- Auth (salted SHA-256, client-side) ---------- */
+async function hash(pw,salt){
+  const b=new TextEncoder().encode(salt+pw);
+  const d=await crypto.subtle.digest('SHA-256',b);
+  return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function getAuth(){
+  try{ const a=JSON.parse(localStorage.getItem('wallet_auth')); if(a) return a; }catch(e){}
+  const salt=crypto.getRandomValues(new Uint32Array(4)).join('-');
+  const a={user:'admin',salt,hash:await hash('admin123',salt)};
+  saveAuth(a); return a;
+}
+function saveAuth(a){ try{localStorage.setItem('wallet_auth',JSON.stringify(a));}catch(e){} }
+
+let fails=0, lockUntil=0;
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const m=$('#loginMsg');
+  if(Date.now()<lockUntil){ m.textContent='Too many attempts. Try again in '+Math.ceil((lockUntil-Date.now())/1000)+' seconds.'; return; }
+  const a=await getAuth();
+  const ok=$('#u').value.trim()===a.user && await hash($('#p').value,a.salt)===a.hash;
+  if(ok){ fails=0; m.textContent=''; sessionStorage.setItem('wallet_in','1'); $('#p').value=''; start(); }
+  else{ fails++; m.textContent='Wrong username or password.'; if(fails>=5){lockUntil=Date.now()+30000;fails=0;m.textContent='Locked for 30 seconds after 5 failed attempts.';} }
+});
+$('#logout').onclick=()=>{ sessionStorage.removeItem('wallet_in'); location.reload(); };
+
+/* idle auto-lock after 10 minutes */
+let idle; function resetIdle(){ clearTimeout(idle); if(sessionStorage.getItem('wallet_in')) idle=setTimeout(()=>$('#logout').click(),600000); }
+['click','keydown','mousemove','touchstart'].forEach(ev=>addEventListener(ev,resetIdle));
+
+/* ---------- IndexedDB ---------- */
+let db;
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open('personal_wallet',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});
+  r.onsuccess=()=>{db=r.result;res()}; r.onerror=()=>rej(r.error);
+});}
+const tx=(mode)=>db.transaction('docs',mode).objectStore('docs');
+const dbAll=()=>new Promise((res,rej)=>{const r=tx('readonly').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const dbPut=d=>new Promise((res,rej)=>{const r=tx('readwrite').put(d);r.onsuccess=res;r.onerror=()=>rej(r.error)});
+const dbDel=id=>new Promise((res,rej)=>{const r=tx('readwrite').delete(id);r.onsuccess=res;r.onerror=()=>rej(r.error)});
+
+/* ---------- Helpers ---------- */
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+const ext=n=>(n.split('.').pop()||'file').slice(0,4).toUpperCase();
+
+/* ---------- App ---------- */
+async function start(){
+  const a=await getAuth();
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#who').textContent='Signed in as '+a.user;
+  $('#upCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+  try{ await openDB(); await refresh(); }catch(e){ toast('Storage is blocked in this browser.'); }
+  resetIdle();
+}
+async function refresh(){ docs=await dbAll(); render(); usage(); }
+
+function render(){
+  const q=$('#q').value.toLowerCase(), s=$('#sort').value;
+  $('#cats').innerHTML=['All',...CATS].map(c=>{
+    const n=c==='All'?docs.length:docs.filter(d=>d.cat===c).length;
+    return `<button class="cat ${c===current?'on':''}" data-c="${c}">${c}<span>${n}</span></button>`;}).join('');
+  document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{current=b.dataset.c;render();});
+  let list=docs.filter(d=>(current==='All'||d.cat===current)&&d.name.toLowerCase().includes(q));
+  list.sort((a,b)=>s==='new'?b.added-a.added:s==='old'?a.added-b.added:s==='name'?a.name.localeCompare(b.name):b.size-a.size);
+  $('#grid').innerHTML=list.length?list.map(d=>`
+    <article class="doc" data-id="${d.id}">
+      <div class="thumb" data-a="view" title="Preview">${d.type.startsWith('image/')?`<img alt="" src="${URL.createObjectURL(d.blob)}">`:ext(d.name)}</div>
+      <div class="meta"><div class="name">${esc(d.name)}</div>
+      <div class="info">${d.cat} · ${fmt(d.size)} · ${new Date(d.added).toLocaleDateString()}</div></div>
+      <div class="acts"><button data-a="view">View</button><button data-a="dl">Download</button><button data-a="mv">Move</button><button class="del" data-a="del">Delete</button></div>
+    </article>`).join('')
+    :`<div class="empty">${docs.length?'No documents match your search.':'Your wallet is empty. Drop a file above to add your first document.'}</div>`;
+  document.querySelectorAll('.doc [data-a]').forEach(el=>el.onclick=()=>act(el.closest('.doc').dataset.id,el.dataset.a));
+}
+async function usage(){
+  const used=docs.reduce((a,d)=>a+d.size,0); let quota=FALLBACK_QUOTA;
+  try{ const e=await navigator.storage.estimate(); if(e.quota) quota=e.quota; }catch(e){}
+  $('#usageTxt').textContent=`${fmt(used)} used`;
+  $('#usageBar').style.width=Math.min(100,used/quota*100)+'%';
+}
+async function addFiles(files){
+  const cat=$('#upCat').value; let n=0;
+  for(const f of files){
+    try{ await dbPut({id:crypto.randomUUID(),name:f.name,type:f.type||'application/octet-stream',size:f.size,cat,added:Date.now(),blob:f}); n++; }
+    catch(e){ toast('Could not save '+f.name+' (storage full?)'); }
+  }
+  if(n){ toast(n+' document'+(n>1?'s':'')+' saved'); await refresh(); }
+}
+async function act(id,a){
+  const d=docs.find(x=>x.id===id); if(!d) return;
+  if(a==='view'){
+    const url=URL.createObjectURL(d.blob), t=d.type;
+    $('#prevT').textContent=d.name;
+    $('#prevB').innerHTML=t.startsWith('image/')?`<img alt="${esc(d.name)}" src="${url}">`
+      :t==='application/pdf'?`<iframe title="${esc(d.name)}" src="${url}"></iframe>`
+      :t.startsWith('video/')?`<video controls src="${url}"></video>`
+      :t.startsWith('text/')?`<iframe title="${esc(d.name)}" src="${url}"></iframe>`
+      :`<p>This file type can't be previewed. Use Download to open it.</p>`;
+    $('#prev').showModal();
+  }
+  if(a==='dl'){ const l=document.createElement('a'); l.href=URL.createObjectURL(d.blob); l.download=d.name; l.click(); }
+  if(a==='mv'){ const c=prompt('Move to which category?\n'+CATS.join(', '),d.cat); if(c&&CATS.includes(c)){ d.cat=c; await dbPut(d); refresh(); } else if(c) toast('Pick one of: '+CATS.join(', ')); }
+  if(a==='del'){ if(confirm('Delete "'+d.name+'" permanently?')){ await dbDel(id); toast('Deleted'); refresh(); } }
+}
+
+/* events */
+$('#pick').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{addFiles([...e.target.files]);e.target.value='';};
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+$('#q').oninput=render; $('#sort').onchange=render;
+$('#prevX').onclick=()=>{$('#prev').close();$('#prevB').innerHTML='';};
+
+/* settings */
+$('#settingsBtn').onclick=async()=>{ const a=await getAuth(); $('#nu').value=a.user; $('#op').value='';$('#np').value='';$('#setMsg').textContent='';$('#set').showModal(); };
+$('#setX').onclick=()=>$('#set').close();
+$('#setForm').onsubmit=async e=>{
+  e.preventDefault(); const a=await getAuth();
+  if(await hash($('#op').value,a.salt)!==a.hash){ $('#setMsg').textContent='Current password is wrong.'; return; }
+  a.user=$('#nu').value.trim();
+  if($('#np').value){ a.salt=crypto.getRandomValues(new Uint32Array(4)).join('-'); a.hash=await hash($('#np').value,a.salt); }
+  saveAuth(a); $('#who').textContent='Signed in as '+a.user; $('#set').close(); toast('Settings saved');
+};
+
+/* resume session */
+if(sessionStorage.getItem('wallet_in')) start();
+</script>
+</body>
+</html>
